@@ -1,0 +1,82 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isAdmin() {
+      return isAuthenticated() && 
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+    
+    function isSalesEngineer() {
+      return isAuthenticated() && 
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'sales_engineer';
+    }
+    
+    function isActiveUser() {
+      return isAuthenticated() && 
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isActive == true;
+    }
+    
+    // Users collection
+    match /users/{userId} {
+      allow read: if isAuthenticated() && isActiveUser();
+      allow create: if isAdmin();
+      allow update: if isAdmin() || (isAuthenticated() && request.auth.uid == userId);
+      allow delete: if false; // Soft delete only via isActive flag
+    }
+    
+    // Vehicles collection (Master data)
+    match /vehicles/{vehicleId} {
+      allow read: if isAuthenticated() && isActiveUser();
+      allow create, update: if isAdmin();
+      allow delete: if false; // Soft delete only
+      
+      // Ensure unique model name (case-insensitive check done client-side with transaction)
+    }
+    
+    // Branches collection (Master data)
+    match /branches/{branchId} {
+      allow read: if isAuthenticated() && isActiveUser();
+      allow create, update: if isAdmin();
+      allow delete: if false; // Soft delete only
+    }
+    
+    // Test Drives collection
+    match /testDrives/{driveId} {
+      // Read: Admin can see all, Sales Engineer can see only their own
+      allow read: if isAuthenticated() && isActiveUser() && 
+                     (isAdmin() || resource.data.userId == request.auth.uid);
+      
+      // Create: Only authenticated active users
+      allow create: if isAuthenticated() && isActiveUser() &&
+                       request.resource.data.userId == request.auth.uid &&
+                       request.resource.data.phoneNumber is string &&
+                       request.resource.data.customerName is string &&
+                       request.resource.data.liabilityAgreed == true &&
+                       request.resource.data.startOdometer is number &&
+                       request.resource.data.idDocumentUrls.size() >= 1;
+      
+      // Update: Only the creator or admin
+      allow update: if isAuthenticated() && isActiveUser() &&
+                       (isAdmin() || resource.data.userId == request.auth.uid);
+      
+      allow delete: if false; // Never delete test drives (audit trail)
+    }
+    
+    // Counters collection (for unique ID generation)
+    match /counters/{counterId} {
+      allow read: if isAuthenticated() && isActiveUser();
+      allow write: if isAuthenticated() && isActiveUser();
+    }
+    
+    // Default deny all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

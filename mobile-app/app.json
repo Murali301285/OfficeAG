@@ -1,0 +1,55 @@
+{
+  "expo": {
+    "name": "Test Drive Tracker",
+    "slug": "test-drive-tracker",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0ea5e9"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.testdrivetracker.app",
+      "infoPlist": {
+        "NSCameraUsageDescription": "This app needs access to camera to capture customer and vehicle photos.",
+        "NSPhotoLibraryUsageDescription": "This app needs access to photo library to select ID documents.",
+        "NSLocationWhenInUseUsageDescription": "This app needs your location to record test drive start location.",
+        "NSMicrophoneUsageDescription": "This app needs microphone access to record voice feedback."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0ea5e9"
+      },
+      "package": "com.testdrivetracker.app",
+      "permissions": [
+        "CAMERA",
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "RECORD_AUDIO"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-location",
+      "expo-camera",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "The app accesses your photos to let you select ID documents.",
+          "cameraPermission": "The app accesses your camera to capture customer and vehicle photos."
+        }
+      ]
+    ]
+  }
+}
